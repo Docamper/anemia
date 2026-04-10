@@ -1,0 +1,1371 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>AnemiaCalc Pro · NTS 213 · CIE10 · Diferencial · Excel</title>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <!-- SheetJS (XLSX) -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', Roboto, sans-serif; background: #f4f9fe; padding: 16px 12px 40px; color: #1a2e3b; }
+        .container { max-width: 1300px; margin: 0 auto; background: white; border-radius: 32px; box-shadow: 0 12px 28px rgba(0,20,40,0.1); overflow: hidden; padding: 24px 20px 32px; border: 1px solid #d9eaf2; }
+        h1 { font-size: 1.8rem; font-weight: 700; color: #004d66; margin-bottom: 4px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .badge { background: #e6f2f7; padding: 4px 12px; border-radius: 40px; font-size: 0.7rem; font-weight: 600; color: #006680; }
+        .subhead { color: #2c6975; margin-bottom: 20px; border-left: 4px solid #00a3c4; padding-left: 14px; }
+        .search-section { background: #e1f0f7; border-radius: 20px; padding: 16px; margin-bottom: 20px; display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; }
+        .search-section .input-group { flex: 1; margin-bottom: 0; min-width: 200px; }
+        .patient-section { background: #ffffff; border-radius: 20px; padding: 16px; margin-bottom: 20px; border: 1px solid #cde3ed; }
+        .input-group { margin-bottom: 16px; }
+        label { display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 4px; color: #1a4b5c; }
+        select, input { width: 100%; padding: 12px 14px; font-size: 0.95rem; border: 2px solid #cde3ed; border-radius: 18px; background: white; outline: none; color: #1a3a47; font-weight: 500; }
+        select:focus, input:focus { border-color: #00a3c4; box-shadow: 0 0 0 4px rgba(0,163,196,0.1); }
+        .double-input, .triple-input { display: flex; gap: 10px; flex-wrap: wrap; }
+        .double-input > div, .triple-input > div { flex: 1; min-width: 150px; }
+        .btn { background: #007a92; color: white; border: none; padding: 12px 20px; font-size: 1rem; font-weight: 600; border-radius: 40px; cursor: pointer; transition: 0.2s; border: 1px solid #006277; }
+        .btn:hover { background: #006680; }
+        .btn-secondary { background: #b0d6e8; color: #004d66; border: 1px solid #8bbdd0; }
+        .btn-secondary:hover { background: #9cc8dd; }
+        .btn-warning { background: #e68a2e; color: white; border-color: #c46f1a; }
+        .btn-warning:hover { background: #d17a1f; }
+        .btn-danger { background: #c12b2b; color: white; border-color: #a12222; }
+        .btn-danger:hover { background: #a12222; }
+        .btn-group { display: flex; gap: 10px; flex-wrap: wrap; margin: 20px 0 10px; }
+        .result-card { background: #f3fafd; border-radius: 28px; padding: 24px 20px; margin-top: 10px; border: 1px solid #c2e2f0; }
+        .diagnostico { font-size: 1.8rem; font-weight: 800; margin: 6px 0 4px; }
+        .leve { color: #b38f00; } .moderada { color: #c75b00; } .severa { color: #c12b2b; } .sin-anemia { color: #1e7e34; } .elevada { color: #9b59b6; }
+        .ajuste-badge { background: #d9eaf2; border-radius: 40px; padding: 4px 14px; display: inline-block; font-weight: 600; margin: 10px 0 4px; }
+        hr { border: none; border-top: 2px dashed #bdd8e8; margin: 24px 0 16px; }
+        .recomendacion { background: white; border-radius: 24px; padding: 20px 18px; border: 1px solid #b0d6e8; margin-bottom: 16px; }
+        .recomendacion h3 { color: #004d66; margin-bottom: 14px; font-size: 1.3rem; }
+        .dosis-box, .receta-box { background: #e8f3f0; border-radius: 20px; padding: 16px 18px; margin: 16px 0 8px; border-left: 5px solid #1e7e34; }
+        .receta-box { background: #fff9e6; border-left-color: #b38f00; }
+        .receta-header { font-weight: 700; color: #b38f00; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+        .collapsible { background-color: #e1f0f7; color: #004d66; cursor: pointer; padding: 14px 18px; width: 100%; border: none; text-align: left; font-size: 1rem; font-weight: 700; border-radius: 30px; margin-top: 12px; display: flex; justify-content: space-between; }
+        .collapsible:after { content: '▼'; font-size: 1rem; }
+        .collapsible.active:after { content: '▲'; }
+        .content { max-height: 0; overflow: hidden; transition: max-height 0.3s; background: white; border-radius: 0 0 20px 20px; }
+        .inner-content { padding: 18px 16px; border: 1px solid #d9eaf2; border-top: none; border-radius: 0 0 20px 20px; background: #fbfeff; }
+        .checkbox-group { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; margin: 10px 0; }
+        .checkbox-item { display: flex; align-items: center; gap: 6px; background: #f0f7fb; padding: 6px 14px; border-radius: 30px; }
+        .warning { color: #b34e1a; font-size: 0.8rem; margin-top: 20px; text-align: center; }
+        .footnote { margin-top: 20px; font-size: 0.8rem; color: #4b6f7c; text-align: center; }
+        .chart-container { margin-top: 20px; background: white; padding: 16px; border-radius: 24px; }
+        canvas { max-height: 300px; }
+        .symptoms-category { font-weight: 700; color: #004d66; margin-top: 12px; margin-bottom: 6px; border-bottom: 1px solid #bdd8e8; padding-bottom: 4px; }
+        .step-badge { background: #007a92; color: white; border-radius: 20px; padding: 2px 12px; font-size: 0.8rem; font-weight: 600; display: inline-block; margin-right: 8px; }
+        .btn-copy { background: #b38f00; color: white; border: none; padding: 8px 16px; border-radius: 30px; font-weight: 600; cursor: pointer; }
+        .btn-copy:hover { background: #8c6e00; }
+        .alerta-severa { background: #fce4e4; border-left: 5px solid #c12b2b; padding: 12px 16px; border-radius: 12px; margin: 16px 0; }
+        .alerta-elevada { background: #f3e5f5; border-left: 5px solid #9b59b6; padding: 12px 16px; border-radius: 12px; margin: 16px 0; }
+        .tabla-controles, .tabla-pacientes { width: 100%; border-collapse: collapse; margin-top: 10px; background: white; border-radius: 12px; overflow: hidden; }
+        .tabla-controles th, .tabla-pacientes th { background: #004d66; color: white; padding: 8px; }
+        .tabla-controles td, .tabla-pacientes td { padding: 8px; border-bottom: 1px solid #d9eaf2; }
+        .tabla-pacientes button { padding: 4px 8px; margin: 2px; font-size: 0.8rem; }
+        .patient-list-section { background: white; border-radius: 20px; padding: 16px; margin-top: 30px; border: 1px solid #cde3ed; }
+        .cie10-code { font-family: monospace; background: #eef7fa; padding: 2px 8px; border-radius: 20px; font-size: 0.9rem; margin-left: 8px; }
+        .edad-calculada { background: #eef7fa; border-radius: 18px; padding: 12px 14px; font-weight: 600; color: #004d66; }
+        .interaction-item { padding: 8px 0; border-bottom: 1px solid #d9eaf2; }
+        .interaction-item:last-child { border-bottom: none; }
+        .med-checkbox-group { display: flex; flex-wrap: wrap; gap: 10px; margin: 15px 0; }
+        .med-checkbox { background: #eef7fa; padding: 6px 14px; border-radius: 30px; display: flex; align-items: center; gap: 6px; }
+        .nutricion-box { background: #e6f2e6; border-left: 5px solid #2e7d32; padding: 16px; border-radius: 16px; margin: 16px 0; }
+        .lab-ref { font-size: 0.85rem; color: #4b6f7c; margin-top: 4px; }
+        .required-asterisk { color: #c12b2b; margin-left: 3px; }
+        .readonly-group { background: #eef7fa; border-radius: 18px; padding: 12px 14px; font-weight: 500; color: #1a3a47; }
+        @media print { body * { visibility: hidden; } .print-area, .print-area * { visibility: visible; } .print-area { position: absolute; left: 0; top: 0; width: 148mm; min-height: 210mm; padding: 10mm; background: white; font-size: 12pt; } }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>🩸 AnemiaCalc Pro <span class="badge">NTS N°213-2024</span></h1>
+    <div class="subhead">Historial clínico · CIE-10 · Diferencial · Nutrición detallada · Excel</div>
+
+    <!-- BUSCADOR POR DNI -->
+    <div class="search-section">
+        <div class="input-group">
+            <label>🔍 Buscar paciente por DNI</label>
+            <input type="text" id="searchDniInput" placeholder="Ingrese DNI">
+        </div>
+        <button class="btn btn-secondary" id="searchByDniBtn">Buscar</button>
+        <button class="btn btn-warning" id="limpiarFormBtn">🧹 Limpiar Formulario</button>
+    </div>
+
+    <!-- DATOS DEL PACIENTE -->
+    <div class="patient-section">
+        <div style="display: flex; align-items: center; margin-bottom: 16px;">
+            <span class="step-badge">1</span><span style="font-weight: 600; color:#004d66;">Datos del paciente</span>
+        </div>
+        <div class="triple-input">
+            <div class="input-group"><label>👤 Nombre completo <span class="required-asterisk">*</span></label><input type="text" id="nombreInput" placeholder="Ej: Juan Pérez"></div>
+            <div class="input-group"><label>🆔 DNI <span class="required-asterisk">*</span></label><input type="text" id="dniInput" placeholder="12345678"></div>
+            <div class="input-group"><label>🎂 Fecha de nacimiento <span class="required-asterisk">*</span></label><input type="date" id="fechaNacInput"></div>
+        </div>
+        <div class="triple-input">
+            <div class="input-group"><label>📋 N° Historia Clínica</label><input type="text" id="hcInput" placeholder="HC-001"></div>
+            <div class="input-group"><label>📆 Fecha de consulta</label><input type="date" id="fechaInput"></div>
+            <div class="input-group"><label>⚥ Sexo <span class="required-asterisk">*</span></label>
+                <select id="sexoSelect">
+                    <option value="M">Masculino</option>
+                    <option value="F">Femenino</option>
+                </select>
+            </div>
+        </div>
+        <div class="triple-input">
+            <div class="input-group">
+                <label>📅 Edad calculada</label>
+                <div class="edad-calculada" id="edadCalculadaDisplay">—</div>
+            </div>
+            <div class="input-group" id="gestanteGroup" style="display:none;">
+                <label>🤰 Condición especial</label>
+                <select id="condicionEspecialSelect">
+                    <option value="ninguna">Ninguna</option>
+                    <option value="gest_1tri">Gestante 1er Trimestre</option>
+                    <option value="gest_2tri">Gestante 2do Trimestre</option>
+                    <option value="gest_3tri">Gestante 3er Trimestre</option>
+                    <option value="puerpera">Puérpera</option>
+                </select>
+            </div>
+            <div class="input-group">
+                <label>👤 Grupo poblacional asignado</label>
+                <div class="readonly-group" id="grupoAsignadoDisplay">—</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FORMULARIO CLÍNICO -->
+    <div style="display: flex; align-items: center; margin-bottom: 16px;">
+        <span class="step-badge">2</span><span style="font-weight: 600; color:#004d66;">Datos clínicos</span>
+    </div>
+
+    <div class="double-input">
+        <div class="input-group"><label>🩸 Hb observada (g/dL) <span class="required-asterisk">*</span></label><input type="number" id="hbInput" step="0.1" min="1.0" max="25.0" placeholder="Ej: 10.5"></div>
+        <div class="input-group"><label>🏔️ Altitud (msnm) <span class="required-asterisk">*</span></label><input type="number" id="altitudInput" step="1" min="0" max="5500" placeholder="Ej: 3400"></div>
+    </div>
+
+    <div class="double-input">
+        <div class="input-group"><label>⚖️ Peso (kg) <span class="required-asterisk">*</span></label><input type="number" id="pesoInput" step="0.1" min="1.0" max="150.0" placeholder="Ej: 12.0"></div>
+        <div class="input-group">
+            <label>💊 Hierro</label>
+            <select id="hierroComercialSelect"></select>
+            <small id="hierroComercialMsg" style="color: #2c6975;"></small>
+        </div>
+    </div>
+
+    <!-- COMORBILIDADES -->
+    <button class="collapsible" type="button"><span>🩺 Comorbilidades / Enfermedades Asociadas</span></button>
+    <div class="content">
+        <div class="inner-content">
+            <div class="checkbox-group" id="comorbilidadesCheckbox">
+                <label class="checkbox-item"><input type="checkbox" value="parasitosis"> Parasitosis Intestinal</label>
+                <label class="checkbox-item"><input type="checkbox" value="gastritis"> Gastritis Crónica / Atrófica</label>
+                <label class="checkbox-item"><input type="checkbox" value="celiaquia"> Enfermedad Celíaca</label>
+                <label class="checkbox-item"><input type="checkbox" value="eii"> Enf. Inflamatoria Intestinal</label>
+                <label class="checkbox-item"><input type="checkbox" value="insuficiencia_cardiaca"> Insuficiencia Cardíaca</label>
+                <label class="checkbox-item"><input type="checkbox" value="erc"> Enfermedad Renal Crónica</label>
+                <label class="checkbox-item"><input type="checkbox" value="menstruacion"> Menstruación Abundante</label>
+                <label class="checkbox-item"><input type="checkbox" value="cirugia"> Cirugía Gástrica / Bariátrica</label>
+            </div>
+        </div>
+    </div>
+
+    <!-- INTERACCIONES MEDICAMENTOSAS -->
+    <button class="collapsible" type="button"><span>💊 Interacciones Medicamentosas</span></button>
+    <div class="content">
+        <div class="inner-content">
+            <p><strong>Seleccione los fármacos que toma el paciente:</strong></p>
+            <div class="med-checkbox-group" id="medicamentosInteraccionCheckbox">
+                <label class="med-checkbox"><input type="checkbox" value="antiacidos"> Antiácidos</label>
+                <label class="med-checkbox"><input type="checkbox" value="ibp"> IBP (omeprazol)</label>
+                <label class="med-checkbox"><input type="checkbox" value="calcio"> Calcio</label>
+                <label class="med-checkbox"><input type="checkbox" value="zinc"> Zinc</label>
+                <label class="med-checkbox"><input type="checkbox" value="tetraciclinas"> Tetraciclinas</label>
+                <label class="med-checkbox"><input type="checkbox" value="quinolonas"> Quinolonas</label>
+                <label class="med-checkbox"><input type="checkbox" value="levotiroxina"> Levotiroxina</label>
+                <label class="med-checkbox"><input type="checkbox" value="metildopa"> Metildopa</label>
+                <label class="med-checkbox"><input type="checkbox" value="penicilamina"> Penicilamina</label>
+            </div>
+        </div>
+    </div>
+
+    <!-- SIGNOS Y SÍNTOMAS -->
+    <button class="collapsible" type="button"><span>🫀 Signos y Síntomas (Tabla N°12)</span></button>
+    <div class="content">
+        <div class="inner-content">
+            <p><button type="button" id="selectPerfilAnemiaBtn" class="btn-secondary" style="padding:4px 12px;">⚡ Perfil Anemia</button></p>
+            <div class="symptoms-category">Generales</div>
+            <div class="checkbox-group" id="sintomasGenerales">
+                <label class="checkbox-item"><input type="checkbox" value="sueño"> Sueño incrementado</label>
+                <label class="checkbox-item"><input type="checkbox" value="astenia"> Astenia</label>
+                <label class="checkbox-item"><input type="checkbox" value="hiporexia"> Hiporexia</label>
+                <label class="checkbox-item"><input type="checkbox" value="anorexia"> Anorexia</label>
+                <label class="checkbox-item"><input type="checkbox" value="irritabilidad"> Irritabilidad</label>
+                <label class="checkbox-item"><input type="checkbox" value="fatiga"> Fatiga</label>
+                <label class="checkbox-item"><input type="checkbox" value="cefalea"> Cefalea / Mareos</label>
+            </div>
+            <div class="symptoms-category">Piel y faneras</div>
+            <div class="checkbox-group" id="sintomasPiel">
+                <label class="checkbox-item"><input type="checkbox" value="palidez"> Palidez</label>
+                <label class="checkbox-item"><input type="checkbox" value="piel_seca"> Piel seca</label>
+                <label class="checkbox-item"><input type="checkbox" value="caida_cabello"> Caída del cabello</label>
+                <label class="checkbox-item"><input type="checkbox" value="unas_quebradizas"> Uñas quebradizas</label>
+                <label class="checkbox-item"><input type="checkbox" value="coiloniquia"> Coiloniquia</label>
+            </div>
+            <div class="symptoms-category">Pica</div>
+            <div class="checkbox-group" id="sintomasPica">
+                <label class="checkbox-item"><input type="checkbox" value="pica"> Pica (general)</label>
+                <label class="checkbox-item"><input type="checkbox" value="geofagia"> Geofagia (tierra)</label>
+                <label class="checkbox-item"><input type="checkbox" value="pagofagia"> Pagofagia (hielo)</label>
+            </div>
+            <div class="symptoms-category">Cardiopulmonar</div>
+            <div class="checkbox-group" id="sintomasCardio">
+                <label class="checkbox-item"><input type="checkbox" value="taquicardia"> Taquicardia</label>
+                <label class="checkbox-item"><input type="checkbox" value="soplo"> Soplo cardíaco</label>
+                <label class="checkbox-item"><input type="checkbox" value="disnea"> Disnea de esfuerzo</label>
+            </div>
+            <div class="symptoms-category">Digestivo</div>
+            <div class="checkbox-group" id="sintomasDigestivo">
+                <label class="checkbox-item"><input type="checkbox" value="queilitis"> Queilitis angular</label>
+                <label class="checkbox-item"><input type="checkbox" value="estomatitis"> Estomatitis</label>
+                <label class="checkbox-item"><input type="checkbox" value="glositis"> Glositis</label>
+            </div>
+            <div class="symptoms-category">Neurológico</div>
+            <div class="checkbox-group" id="sintomasNeuro">
+                <label class="checkbox-item"><input type="checkbox" value="alteracion_psicomotor"> Alteración psicomotor</label>
+                <label class="checkbox-item"><input type="checkbox" value="alteracion_aprendizaje"> Alteración aprendizaje</label>
+                <label class="checkbox-item"><input type="checkbox" value="alteracion_memoria"> Alteración memoria</label>
+            </div>
+        </div>
+    </div>
+
+    <!-- LABORATORIO -->
+    <button class="collapsible" type="button"><span>🔬 Valores de Laboratorio</span></button>
+    <div class="content">
+        <div class="inner-content">
+            <div class="double-input">
+                <div class="input-group">
+                    <label>📊 VCM (fL)</label>
+                    <input type="number" id="vcmInput" step="0.1">
+                    <div class="lab-ref" id="vcmRef">Referencia: —</div>
+                </div>
+                <div class="input-group">
+                    <label>🧪 Ferritina (ng/mL)</label>
+                    <input type="number" id="ferritinaInput" step="0.1">
+                    <div class="lab-ref" id="ferritinaRef">Referencia: —</div>
+                </div>
+            </div>
+            <div class="double-input">
+                <div class="input-group">
+                    <label>🩸 Hierro sérico (µg/dL)</label>
+                    <input type="number" id="hierroInput" step="1">
+                    <div class="lab-ref" id="hierroRef">Referencia: —</div>
+                </div>
+                <div class="input-group">
+                    <label>📈 TIBC (µg/dL)</label>
+                    <input type="number" id="tibcInput" step="1">
+                    <div class="lab-ref" id="tibcRef">Referencia: —</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="btn-group">
+        <button class="btn" id="calcularBtn">🔍 Calcular y guardar</button>
+        <button class="btn btn-secondary" id="nuevoRegistroBtn">➕ Nuevo registro</button>
+        <button class="btn btn-secondary" id="imprimirRecetaBtn">🖨️ Imprimir Receta A5</button>
+    </div>
+    <div id="modoEdicionInfo" class="readonly-group" style="display:none; margin-bottom: 14px;"></div>
+
+    <!-- RESULTADOS -->
+    <div id="resultadoPanel" class="result-card" style="display: none;">
+        <div id="alertaSevera" style="display:none;"></div>
+        <div id="alertaElevada" style="display:none;"></div>
+        <div style="display: flex; justify-content: space-between;">
+            <span style="font-weight: 600;">📋 Hb ajustada</span>
+            <span style="font-size: 2rem; font-weight: 800;" id="hbAjustadaSpan">--</span>
+        </div>
+        <div id="ajusteInfo" class="ajuste-badge"></div>
+        <div style="margin-top: 12px;">
+            <span style="font-weight: 600;">Diagnóstico:</span>
+            <div id="diagnosticoTexto" class="diagnostico"></div>
+            <div id="diagnosticoCIE10" style="font-size:1rem; margin-bottom:8px;"></div>
+            <div id="sintomasInfo" style="font-size:0.9rem; color:#4b6f7c;"></div>
+        </div>
+        <hr>
+        <div class="recomendacion">
+            <h3>💊 Recomendación personalizada</h3>
+            <div id="recomendacionTexto"></div>
+            <div class="dosis-box">
+                <div style="display:flex; gap:10px;"><span>🧪</span><span style="font-weight:700;">Dosis calculada</span></div>
+                <div id="dosisCalculadaTexto"></div>
+            </div>
+            <div class="receta-box">
+                <div class="receta-header">
+                    <span>📋 Receta Única Estandarizada</span>
+                    <button class="btn-copy" id="copiarRecetaBtn">📋 Copiar</button>
+                </div>
+                <pre id="recetaTexto" style="white-space: pre-wrap; font-family: monospace; background: white; padding: 12px; border-radius: 12px;"></pre>
+            </div>
+            <div class="nutricion-box" id="nutricionBox">
+                <h4 style="color:#2e7d32; margin-bottom:8px;">🥗 Recomendaciones nutricionales</h4>
+                <div id="nutricionTexto"></div>
+            </div>
+        </div>
+        <div class="chart-container">
+            <h3>📈 Evolución de Hemoglobina</h3>
+            <canvas id="hbChart"></canvas>
+        </div>
+        <div style="margin-top:20px;">
+            <h3>⚖️ Diagnóstico Diferencial Priorizado</h3>
+            <div id="diferencialPriorizado"></div>
+        </div>
+    </div>
+
+    <!-- GESTIÓN DE PACIENTES -->
+    <div class="patient-list-section">
+        <div style="display: flex; align-items: center; justify-content: space-between;">
+            <span style="font-weight:600;">📋 Pacientes Registrados</span>
+            <div>
+                <button class="btn-secondary" id="exportarDBBtn">📤 Exportar Excel</button>
+                <button class="btn-secondary" id="importarDBBtn">📥 Importar Excel</button>
+                <button class="btn-danger" id="limpiarDBBtn">🗑️ Limpiar todos</button>
+            </div>
+        </div>
+        <table class="tabla-pacientes" id="tablaPacientes">
+            <thead><tr><th>Nombre</th><th>DNI</th><th>Edad</th><th>HC</th><th>Reg.</th><th>Acciones</th></tr></thead>
+            <tbody id="pacientesTableBody"></tbody>
+        </table>
+        <input type="file" id="importFileInput" accept=".xlsx, .xls" style="display:none;">
+    </div>
+
+    <div class="warning">⚠️ Herramienta de apoyo. No reemplaza al profesional.</div>
+    <div class="footnote">Basado en NTS N°213-MINSA/DGIESP-2024</div>
+</div>
+
+<script>
+    (function(){
+        'use strict';
+        const STORAGE_KEY = 'anemiaCalc_pacientes_v25';
+        let pacientesDB = [];
+        let chartInstance = null;
+        let estadoEdicion = { pacienteId: null, registroIndex: null };
+
+        function cargarDB() {
+            const stored = localStorage.getItem(STORAGE_KEY);
+            pacientesDB = stored ? JSON.parse(stored) : [];
+
+            pacientesDB = (pacientesDB || []).map((paciente, index) => {
+                const fechaNac = normalizarFecha(paciente.fechaNac);
+                const sexo = normalizeSex(paciente.sexo || 'M');
+                const registros = (paciente.registros || []).map(registro => {
+                    const fecha = normalizarFecha(registro.fecha) || new Date().toISOString().slice(0,10);
+                    const edadObj = calcularEdad(fechaNac, fecha);
+                    const edadMeses = parseNumberOrNull(registro.edadMeses) ?? edadObj.meses ?? 0;
+                    const condicionEspecial = registro.condicionEspecial || 'ninguna';
+                    const grupo = registro.grupo || determinarGrupoPoblacional(edadMeses, sexo, condicionEspecial);
+                    const altitud = parseNumberOrNull(registro.altitud) ?? 0;
+                    const hbObservada = parseNumberOrNull(registro.hbObservada);
+                    const ajuste = parseNumberOrNull(registro.ajuste) ?? calcularAjuste(altitud);
+                    const hbAjustada = parseNumberOrNull(registro.hbAjustada) ?? (hbObservada !== null ? round1(hbObservada - ajuste) : null);
+                    const clasif = hbAjustada !== null ? clasificarAnemia(hbAjustada, grupo, sexo) : { nivel: registro.diagnostico || '', cie10: registro.cie10 || '' };
+
+                    return {
+                        ...registro,
+                        fecha,
+                        grupo,
+                        sexo,
+                        edadMeses,
+                        condicionEspecial,
+                        altitud,
+                        hbObservada,
+                        ajuste,
+                        hbAjustada,
+                        diagnostico: registro.diagnostico || clasif.nivel,
+                        cie10: registro.cie10 || clasif.cie10,
+                        peso: parseNumberOrNull(registro.peso),
+                        vcm: parseNumberOrNull(registro.vcm),
+                        ferritina: parseNumberOrNull(registro.ferritina),
+                        hierroSerico: parseNumberOrNull(registro.hierroSerico),
+                        tibc: parseNumberOrNull(registro.tibc),
+                        sintomas: Array.isArray(registro.sintomas) ? registro.sintomas : splitCellToArray(registro.sintomas),
+                        comorbilidades: Array.isArray(registro.comorbilidades) ? registro.comorbilidades : splitCellToArray(registro.comorbilidades),
+                        medicamentos: Array.isArray(registro.medicamentos) ? registro.medicamentos : splitCellToArray(registro.medicamentos)
+                    };
+                });
+
+                const maxEdadMeses = registros.reduce((max, r) => Math.max(max, parseNumberOrNull(r.edadMeses) ?? 0), parseNumberOrNull(paciente.edadMeses) ?? 0);
+                return {
+                    ...paciente,
+                    id: paciente.id || Date.now() + index,
+                    nombre: paciente.nombre || '',
+                    dni: String(paciente.dni || '').trim(),
+                    fechaNac,
+                    edadMeses: maxEdadMeses,
+                    edad: Math.floor(maxEdadMeses / 12),
+                    hc: paciente.hc || '',
+                    sexo,
+                    registros
+                };
+            });
+        }
+        function guardarDB() { localStorage.setItem(STORAGE_KEY, JSON.stringify(pacientesDB)); }
+
+        function parseNumberOrNull(value) {
+            if (value === null || value === undefined || value === '') return null;
+            const normalized = typeof value === 'string' ? value.toString().replace(',', '.').trim() : value;
+            const num = parseFloat(normalized);
+            return Number.isFinite(num) ? num : null;
+        }
+
+        function round1(value) {
+            return Math.round(value * 10) / 10;
+        }
+
+        function normalizeSex(value) {
+            const v = (value || '').toString().trim().toUpperCase();
+            if (v === 'F' || v.startsWith('FEM')) return 'F';
+            return 'M';
+        }
+
+        function escapeHTML(value) {
+            return String(value ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function splitCellToArray(value) {
+            if (!value) return [];
+            if (Array.isArray(value)) return value.map(v => String(v).trim()).filter(Boolean);
+            return String(value).split(',').map(s => s.trim()).filter(Boolean);
+        }
+
+        function normalizarFecha(value) {
+            if (!value && value !== 0) return '';
+            if (typeof value === 'number' && typeof XLSX !== 'undefined' && XLSX?.SSF?.parse_date_code) {
+                const parsed = XLSX.SSF.parse_date_code(value);
+                if (parsed && parsed.y && parsed.m && parsed.d) {
+                    return `${parsed.y}-${String(parsed.m).padStart(2, '0')}-${String(parsed.d).padStart(2, '0')}`;
+                }
+            }
+            if (value instanceof Date && !isNaN(value)) return value.toISOString().slice(0, 10);
+            const str = String(value).trim();
+            if (/^\d{4}-\d{2}-\d{2}$/.test(str)) return str;
+            const parsedDate = new Date(str);
+            if (!isNaN(parsedDate)) return parsedDate.toISOString().slice(0, 10);
+            return '';
+        }
+
+        function formatearGrupo(grupo, sexo) {
+            if (grupo === 'nino_0_6m') return 'Niño/a 0 - 6 meses';
+            if (grupo === 'nino_6_23m') return 'Niño/a 6 - 23 meses';
+            if (grupo === 'nino_24_59m') return 'Niño/a 24 - 59 meses';
+            if (grupo === 'nino_5_11a') return 'Niño/a 5 - 11 años';
+            if (grupo === 'adol_12_17') return `Adolescente 12 - 17 años (${sexo==='M'?'Varón':'Mujer'})`;
+            if (grupo === 'adulto') return `Adulto ≥18 años (${sexo==='M'?'Varón':'Mujer'})`;
+            if (grupo === 'gest_1tri') return 'Gestante 1er Trimestre';
+            if (grupo === 'gest_2tri') return 'Gestante 2do Trimestre';
+            if (grupo === 'gest_3tri') return 'Gestante 3er Trimestre';
+            if (grupo === 'puerpera') return 'Puérpera';
+            return '—';
+        }
+
+        function actualizarModoEdicionUI() {
+            const box = document.getElementById('modoEdicionInfo');
+            const btn = document.getElementById('calcularBtn');
+            if (estadoEdicion.pacienteId !== null && estadoEdicion.registroIndex !== null) {
+                box.style.display = 'block';
+                box.innerText = `✏️ Modo edición activo: al guardar se actualizará el registro cargado (#${estadoEdicion.registroIndex + 1}).`;
+                btn.innerText = '💾 Guardar cambios';
+            } else {
+                box.style.display = 'none';
+                box.innerText = '';
+                btn.innerText = '🔍 Calcular y guardar';
+            }
+        }
+
+        function resetEstadoEdicion() {
+            estadoEdicion = { pacienteId: null, registroIndex: null };
+            actualizarModoEdicionUI();
+        }
+
+        function setEstadoEdicion(pacienteId, registroIndex) {
+            estadoEdicion = { pacienteId, registroIndex };
+            actualizarModoEdicionUI();
+        }
+
+        function limpiarChecks(selector) {
+            document.querySelectorAll(selector).forEach(cb => cb.checked = false);
+        }
+
+        document.getElementById('fechaInput').valueAsDate = new Date();
+
+        document.querySelectorAll('.collapsible').forEach(btn => {
+            btn.addEventListener('click', function() {
+                this.classList.toggle('active');
+                let content = this.nextElementSibling;
+                content.style.maxHeight = content.style.maxHeight ? null : content.scrollHeight + "px";
+            });
+        });
+
+        document.getElementById('selectPerfilAnemiaBtn').addEventListener('click', ()=>{
+            ['palidez','astenia','hiporexia','irritabilidad','taquicardia','disnea','cefalea','caida_cabello','glositis'].forEach(v=>{
+                document.querySelectorAll(`input[value="${v}"]`).forEach(cb=>cb.checked=true);
+            });
+        });
+
+        function calcularEdad(fechaNac, fechaConsulta) {
+            if (!fechaNac) return { meses: 0, años: 0, texto: '—' };
+            const hoy = fechaConsulta ? new Date(fechaConsulta) : new Date();
+            const nac = new Date(fechaNac);
+            let meses = (hoy.getFullYear() - nac.getFullYear()) * 12;
+            meses += hoy.getMonth() - nac.getMonth();
+            if (hoy.getDate() < nac.getDate()) meses--;
+            const años = Math.floor(meses / 12);
+            const mesesRestantes = meses % 12;
+            let texto = '';
+            if (meses < 60) texto = `${meses} mes${meses !== 1 ? 'es' : ''}`;
+            else {
+                texto = `${años} año${años !== 1 ? 's' : ''}`;
+                if (mesesRestantes > 0) texto += ` y ${mesesRestantes} mes${mesesRestantes !== 1 ? 'es' : ''}`;
+            }
+            return { meses, años, texto };
+        }
+
+        function determinarGrupoPoblacional(edadMeses, sexo, condicionEspecial) {
+            if (edadMeses < 6) return 'nino_0_6m';
+            if (edadMeses < 24) return 'nino_6_23m';
+            if (edadMeses < 60) return 'nino_24_59m';
+            if (edadMeses < 144) return 'nino_5_11a';
+            if (edadMeses < 216) {
+                if (condicionEspecial && condicionEspecial !== 'ninguna') {
+                    if (condicionEspecial.startsWith('gest')) return condicionEspecial;
+                    if (condicionEspecial === 'puerpera') return 'puerpera';
+                }
+                return 'adol_12_17';
+            }
+            if (condicionEspecial && condicionEspecial !== 'ninguna') {
+                if (condicionEspecial.startsWith('gest')) return condicionEspecial;
+                if (condicionEspecial === 'puerpera') return 'puerpera';
+            }
+            return 'adulto';
+        }
+
+        function actualizarGrupoAsignado() {
+            const fechaNac = document.getElementById('fechaNacInput').value;
+            const fechaCons = document.getElementById('fechaInput').value;
+            const sexo = document.getElementById('sexoSelect').value;
+            const edad = calcularEdad(fechaNac, fechaCons);
+            document.getElementById('edadCalculadaDisplay').innerText = edad.texto;
+
+            const gestanteGroup = document.getElementById('gestanteGroup');
+            let condicionEspecial = document.getElementById('condicionEspecialSelect')?.value || 'ninguna';
+
+            const puedeTenerCondicionEspecial = sexo === 'F' && edad.meses >= 144;
+            if (puedeTenerCondicionEspecial) {
+                gestanteGroup.style.display = 'block';
+            } else {
+                gestanteGroup.style.display = 'none';
+                document.getElementById('condicionEspecialSelect').value = 'ninguna';
+                condicionEspecial = 'ninguna';
+            }
+
+            const grupo = determinarGrupoPoblacional(edad.meses, sexo, condicionEspecial);
+            document.getElementById('grupoAsignadoDisplay').innerText = formatearGrupo(grupo, sexo);
+
+            return { edad, grupo, condicionEspecial };
+        }
+
+        function actualizarReferenciasLab(grupo, sexo) {
+            const isNino = grupo.startsWith('nino_');
+            const isAdol = grupo === 'adol_12_17';
+            const isGest = grupo.startsWith('gest');
+            let vcm = '', ferritina = '', hierro = '', tibc = '250-450 µg/dL';
+            if (isNino) {
+                if (grupo === 'nino_0_6m') vcm = '85-123 fL (al nacer), 70-86 fL (6m)';
+                else vcm = '70-86 fL (6-24m), 75-90 fL (2-11a)';
+                ferritina = '7-140 ng/mL';
+                hierro = '40-120 µg/dL';
+            } else if (isAdol) {
+                vcm = '78-98 fL';
+                ferritina = (sexo === 'M') ? '24-336 ng/mL' : '11-307 ng/mL';
+                hierro = (sexo === 'M') ? '65-175 µg/dL' : '50-170 µg/dL';
+            } else {
+                vcm = '80-100 fL';
+                ferritina = (sexo === 'M') ? '24-336 ng/mL' : '11-307 ng/mL';
+                hierro = (sexo === 'M') ? '75-150 µg/dL' : '60-140 µg/dL';
+            }
+            if (isGest) { ferritina = '15-150 ng/mL (gestante)'; hierro = '40-150 µg/dL'; }
+            document.getElementById('vcmRef').innerText = `Referencia: ${vcm}`;
+            document.getElementById('ferritinaRef').innerText = `Referencia: ${ferritina}`;
+            document.getElementById('hierroRef').innerText = `Referencia: ${hierro}`;
+            document.getElementById('tibcRef').innerText = `Referencia: ${tibc}`;
+        }
+
+        document.getElementById('fechaNacInput').addEventListener('change', function() {
+            const { grupo } = actualizarGrupoAsignado();
+            const sexo = document.getElementById('sexoSelect').value;
+            actualizarReferenciasLab(grupo, sexo);
+            llenarSelectorHierro(grupo);
+        });
+        document.getElementById('fechaInput').addEventListener('change', function() {
+            const { grupo } = actualizarGrupoAsignado();
+            const sexo = document.getElementById('sexoSelect').value;
+            actualizarReferenciasLab(grupo, sexo);
+            llenarSelectorHierro(grupo);
+        });
+        document.getElementById('sexoSelect').addEventListener('change', function() {
+            const { grupo } = actualizarGrupoAsignado();
+            actualizarReferenciasLab(grupo, this.value);
+            llenarSelectorHierro(grupo);
+        });
+        document.getElementById('condicionEspecialSelect').addEventListener('change', function() {
+            const { grupo } = actualizarGrupoAsignado();
+            const sexo = document.getElementById('sexoSelect').value;
+            actualizarReferenciasLab(grupo, sexo);
+            llenarSelectorHierro(grupo);
+        });
+
+        function getCortes(grupo, sexo) {
+            if (grupo.startsWith('nino_')) {
+                if (grupo === 'nino_0_6m') return { sinAnemia: 13.5, leve: 10.0, moderada: 7.0 };
+                if (grupo === 'nino_6_23m') return { sinAnemia: 10.5, leve: 9.5, moderada: 7.0 };
+                if (grupo === 'nino_24_59m') return { sinAnemia: 11.0, leve: 10.0, moderada: 7.0 };
+                if (grupo === 'nino_5_11a') return { sinAnemia: 11.5, leve: 11.0, moderada: 8.0 };
+            }
+            if (grupo === 'adol_12_17') return (sexo === 'M') ? { sinAnemia: 13.0, leve: 11.0, moderada: 8.0 } : { sinAnemia: 12.0, leve: 11.0, moderada: 8.0 };
+            if (grupo === 'adulto') return (sexo === 'M') ? { sinAnemia: 13.0, leve: 11.0, moderada: 8.0 } : { sinAnemia: 12.0, leve: 11.0, moderada: 8.0 };
+            if (grupo.startsWith('gest_')) {
+                if (grupo === 'gest_1tri') return { sinAnemia: 11.0, leve: 10.0, moderada: 7.0 };
+                if (grupo === 'gest_2tri') return { sinAnemia: 10.5, leve: 9.5, moderada: 7.0 };
+                if (grupo === 'gest_3tri') return { sinAnemia: 11.0, leve: 10.0, moderada: 7.0 };
+            }
+            if (grupo === 'puerpera') return { sinAnemia: 12.0, leve: 11.0, moderada: 8.0 };
+            return { sinAnemia: 11.0, leve: 10.0, moderada: 7.0 };
+        }
+
+        function getLimiteSuperior(grupo, sexo) {
+            if (grupo.startsWith('nino_')) {
+                if (grupo === 'nino_0_6m') return 20.0;
+                if (grupo === 'nino_6_23m') return 14.0;
+                if (grupo === 'nino_24_59m') return 14.0;
+                if (grupo === 'nino_5_11a') return 15.5;
+            }
+            if (grupo === 'adol_12_17') return (sexo === 'M') ? 17.0 : 16.0;
+            if (grupo === 'adulto') return (sexo === 'M') ? 17.0 : 16.0;
+            if (grupo.startsWith('gest_')) return 14.0;
+            if (grupo === 'puerpera') return 16.0;
+            return 17.0;
+        }
+
+        function calcularAjuste(alt) { 
+            if (alt < 500) return 0; 
+            return Math.round((((0.0056384*alt)+(0.0000003*Math.pow(alt,2)))/10)*100)/100; 
+        }
+
+        function clasificarAnemia(hb, grupo, sexo) {
+            const c = getCortes(grupo, sexo);
+            const limiteSup = getLimiteSuperior(grupo, sexo);
+            if (hb > limiteSup) return {nivel:'elevada', mensaje:'Hemoglobina elevada (Poliglobulia)', clase:'elevada', cie10:'D75.1'};
+            if (hb >= c.sinAnemia) return {nivel:'sin_anemia', mensaje:'Sin anemia', clase:'sin-anemia', cie10:'Z71.8'};
+            if (hb >= c.leve) return {nivel:'leve', mensaje:'Anemia Leve', clase:'leve', cie10:'D50.9'};
+            if (hb >= c.moderada) return {nivel:'moderada', mensaje:'Anemia Moderada', clase:'moderada', cie10:'D50.8'};
+            return {nivel:'severa', mensaje:'Anemia Severa', clase:'severa', cie10:'D50.0'};
+        }
+
+        const CATALOGO_HIERRO = {
+            'Sulfato ferroso 75 mg/5 mL (15 mg/mL)': { conc: 15, tipo: 'jarabe', grupo: 'Genérico' },
+            'Sulfato ferroso 300 mg (60 mg Fe)': { conc: 60, tipo: 'tableta', grupo: 'Genérico' },
+            'Sulfato ferroso + Ác. Fólico 400 µg (60 mg Fe)': { conc: 60, tipo: 'tableta', grupo: 'Genérico' },
+            'Hierro sacarosa 100 mg/5 mL (20 mg/mL)': { conc: 20, tipo: 'inyectable', grupo: 'Genérico' },
+            'Hierro polimaltosado gotas 50 mg/mL': { conc: 50, tipo: 'gotas', grupo: 'Genérico' },
+            'Hierro polimaltosado jarabe 50 mg/5mL (10 mg/mL)': { conc: 10, tipo: 'jarabe', grupo: 'Genérico' },
+            'Hierro polimaltosado tableta 100 mg': { conc: 100, tipo: 'tableta', grupo: 'Genérico' },
+            'Maltofer 50 mg/mL gotas': { conc: 50, tipo: 'gotas', grupo: 'Comercial' },
+            'Feranin Forte 50 mg/mL gotas': { conc: 50, tipo: 'gotas', grupo: 'Comercial' },
+            'Anemius 50 mg/mL solución oral gotas': { conc: 50, tipo: 'gotas', grupo: 'Comercial' },
+            'Infavit Hierro 40 mg/mL solución oral': { conc: 40, tipo: 'gotas', grupo: 'Comercial' },
+            'Maltofer 100 mg/5 mL (20 mg/mL)': { conc: 20, tipo: 'jarabe', grupo: 'Comercial' },
+            'Feranin 100 mg/5 mL (20 mg/mL)': { conc: 20, tipo: 'jarabe', grupo: 'Comercial' },
+            'Ferrosil 100 mg/5 mL (20 mg/mL)': { conc: 20, tipo: 'jarabe', grupo: 'Comercial' },
+            'Fisiofer 40 mg/15 mL (≈2.67 mg/mL)': { conc: 2.67, tipo: 'jarabe', grupo: 'Comercial' },
+            'Maltofer 100 mg comprimido': { conc: 100, tipo: 'tableta', grupo: 'Comercial' },
+            'Maltofer 100 mg tableta masticable': { conc: 100, tipo: 'tableta', grupo: 'Comercial' },
+            'Feranin 100 mg tableta masticable': { conc: 100, tipo: 'tableta', grupo: 'Comercial' },
+            'Maltofer Fol tableta masticable (100 mg Fe + folato)': { conc: 100, tipo: 'tableta', grupo: 'Comercial' },
+            'Ferrovit cápsula blanda': { conc: 100, tipo: 'tableta', grupo: 'Comercial' },
+            'Lisefex sobre': { conc: 100, tipo: 'tableta', grupo: 'Comercial' },
+            'Hierro + vitamina C efervescente': { conc: 100, tipo: 'tableta', grupo: 'Comercial' },
+            'Venofer 100 mg/5 mL (20 mg/mL)': { conc: 20, tipo: 'inyectable', grupo: 'Comercial' },
+            'Likferr 100 mg/5 mL (20 mg/mL)': { conc: 20, tipo: 'inyectable', grupo: 'Comercial' },
+            'Cheltin IV 100 mg/5 mL (20 mg/mL)': { conc: 20, tipo: 'inyectable', grupo: 'Comercial' },
+            'Ensufer 100 mg Fe/5 mL (20 mg/mL)': { conc: 20, tipo: 'inyectable', grupo: 'Comercial' }
+        };
+        const OPCIONES_POR_GRUPO = {
+            nino_0_6m: ['Hierro polimaltosado gotas 50 mg/mL', 'Maltofer 50 mg/mL gotas', 'Feranin Forte 50 mg/mL gotas', 'Anemius 50 mg/mL solución oral gotas'],
+            nino_6_23m: ['Hierro polimaltosado gotas 50 mg/mL', 'Maltofer 50 mg/mL gotas', 'Feranin Forte 50 mg/mL gotas', 'Anemius 50 mg/mL solución oral gotas', 'Sulfato ferroso 75 mg/5 mL (15 mg/mL)'],
+            nino_24_59m: ['Sulfato ferroso 75 mg/5 mL (15 mg/mL)', 'Hierro polimaltosado jarabe 50 mg/5mL (10 mg/mL)', 'Maltofer 100 mg/5 mL (20 mg/mL)', 'Feranin 100 mg/5 mL (20 mg/mL)', 'Ferrosil 100 mg/5 mL (20 mg/mL)', 'Infavit Hierro 40 mg/mL solución oral', 'Fisiofer 40 mg/15 mL (≈2.67 mg/mL)'],
+            nino_5_11a: ['Sulfato ferroso 75 mg/5 mL (15 mg/mL)', 'Sulfato ferroso 300 mg (60 mg Fe)', 'Hierro polimaltosado tableta 100 mg', 'Maltofer 100 mg comprimido', 'Maltofer 100 mg tableta masticable', 'Feranin 100 mg tableta masticable'],
+            adol_12_17: ['Sulfato ferroso + Ác. Fólico 400 µg (60 mg Fe)', 'Maltofer Fol tableta masticable (100 mg Fe + folato)', 'Sulfato ferroso 300 mg (60 mg Fe)', 'Maltofer 100 mg comprimido', 'Maltofer 100 mg tableta masticable', 'Feranin 100 mg tableta masticable'],
+            adulto: ['Sulfato ferroso 300 mg (60 mg Fe)', 'Hierro polimaltosado tableta 100 mg', 'Maltofer 100 mg comprimido', 'Maltofer 100 mg tableta masticable', 'Feranin 100 mg tableta masticable', 'Ferrovit cápsula blanda', 'Lisefex sobre', 'Hierro + vitamina C efervescente'],
+            gest_1tri: ['Sulfato ferroso + Ác. Fólico 400 µg (60 mg Fe)', 'Maltofer Fol tableta masticable (100 mg Fe + folato)', 'Sulfato ferroso 300 mg (60 mg Fe)'],
+            gest_2tri: ['Sulfato ferroso + Ác. Fólico 400 µg (60 mg Fe)', 'Maltofer Fol tableta masticable (100 mg Fe + folato)', 'Sulfato ferroso 300 mg (60 mg Fe)'],
+            gest_3tri: ['Sulfato ferroso + Ác. Fólico 400 µg (60 mg Fe)', 'Maltofer Fol tableta masticable (100 mg Fe + folato)', 'Sulfato ferroso 300 mg (60 mg Fe)'],
+            puerpera: ['Sulfato ferroso + Ác. Fólico 400 µg (60 mg Fe)', 'Maltofer Fol tableta masticable (100 mg Fe + folato)', 'Sulfato ferroso 300 mg (60 mg Fe)']
+        };
+        const INYECTABLES = ['Hierro sacarosa 100 mg/5 mL (20 mg/mL)', 'Venofer 100 mg/5 mL (20 mg/mL)', 'Likferr 100 mg/5 mL (20 mg/mL)', 'Cheltin IV 100 mg/5 mL (20 mg/mL)', 'Ensufer 100 mg Fe/5 mL (20 mg/mL)'];
+
+        function llenarSelectorHierro(grupo) {
+            const select = document.getElementById('hierroComercialSelect');
+            const msg = document.getElementById('hierroComercialMsg');
+            select.innerHTML = '';
+            let opciones = OPCIONES_POR_GRUPO[grupo] || OPCIONES_POR_GRUPO.nino_24_59m;
+            opciones = [...opciones, ...INYECTABLES];
+            const genericos = opciones.filter(n => CATALOGO_HIERRO[n]?.grupo === 'Genérico');
+            const comerciales = opciones.filter(n => CATALOGO_HIERRO[n]?.grupo === 'Comercial');
+            if (genericos.length) {
+                const optgroup = document.createElement('optgroup');
+                optgroup.label = '🧪 Genérico';
+                genericos.forEach(n => { const opt = document.createElement('option'); opt.value = n; opt.textContent = n; optgroup.appendChild(opt); });
+                select.appendChild(optgroup);
+            }
+            if (comerciales.length) {
+                const optgroup = document.createElement('optgroup');
+                optgroup.label = '💊 Comercial';
+                comerciales.forEach(n => { const opt = document.createElement('option'); opt.value = n; opt.textContent = n; optgroup.appendChild(opt); });
+                select.appendChild(optgroup);
+            }
+            msg.textContent = `Sugerido: ${opciones[0]}`;
+        }
+
+        function calcularDosisTerapeutica(grupo, peso) {
+            if (isNaN(peso) || peso<=0) return { dosisMg:0 };
+            let d=0, max=null;
+            if (grupo.startsWith('nino_')) { d=3*peso; max = grupo.includes('5_11a')?120:70; }
+            else d=120;
+            if (max && d>max) d=max;
+            return { dosisMg: Math.round(d*10)/10, dosisMax: max };
+        }
+        function calcularDosisPreventiva(grupo, peso) {
+            if (isNaN(peso)) return { dosisMg:0 };
+            let d=0;
+            if (grupo.startsWith('nino_')) d=1*peso;
+            else if (grupo.includes('gest')||grupo==='puerpera') d=60;
+            else d=30;
+            return { dosisMg: Math.round(d*10)/10 };
+        }
+        function calcularVolumenComercial(dosisMg, nombre) {
+            const info = CATALOGO_HIERRO[nombre] || { conc:25, tipo:'gotas' };
+            if (info.tipo==='tableta') return { ...info, nombre, tabletas: Math.ceil(dosisMg/info.conc) };
+            else if (info.tipo==='inyectable') return { ...info, nombre, volumenMl: dosisMg/info.conc };
+            else {
+                const ml = dosisMg/info.conc;
+                const gotas = info.tipo==='gotas' ? Math.round(ml*20) : null;
+                return { ...info, nombre, volumenMl: ml, gotas };
+            }
+        }
+        function analizarDiferencial(vcm, ferritina, hierro, tibc) {
+            let sf=0, st=0, sc=0;
+            if (vcm) { if(vcm<80){ sf+=2; st+=2; if(vcm<70)st+=1; } else sc+=1; }
+            if (ferritina) { if(ferritina<12) sf+=4; else if(ferritina<=100){ sf+=1; sc+=1; st+=1; } else { sc+=2; st+=2; } }
+            if (hierro) { if(hierro<60){ sf+=2; sc+=1.5; } else st+=1; }
+            if (tibc) { if(tibc>400) sf+=3; else if(tibc<250) sc+=2; else st+=1; }
+            const diag = [
+                { nombre:'Anemia Ferropénica', cie10:'D50.9', score:sf },
+                { nombre:'Talasemia Menor', cie10:'D56.3', score:st },
+                { nombre:'Anemia por Enf. Crónica', cie10:'D63.8', score:sc }
+            ].sort((a,b)=>b.score-a.score);
+            const max = Math.max(...diag.map(d=>d.score),1);
+            return diag.map(d=>({...d, pct: Math.round((d.score/max)*100) }));
+        }
+
+        function validarFormulario() {
+            const errores = [];
+            const nombre = document.getElementById('nombreInput').value.trim();
+            const dni = document.getElementById('dniInput').value.trim();
+            const fechaNac = document.getElementById('fechaNacInput').value;
+            const fechaConsulta = document.getElementById('fechaInput').value || new Date().toISOString().slice(0,10);
+            const hbObs = parseNumberOrNull(document.getElementById('hbInput').value);
+            const alt = parseNumberOrNull(document.getElementById('altitudInput').value);
+            const peso = parseNumberOrNull(document.getElementById('pesoInput').value);
+
+            if (!nombre) errores.push('• Ingrese el nombre del paciente.');
+            if (!/^\d{8}$/.test(dni)) errores.push('• El DNI debe tener 8 dígitos.');
+            if (!fechaNac) errores.push('• Ingrese la fecha de nacimiento.');
+            if (!fechaConsulta) errores.push('• Ingrese la fecha de consulta.');
+            if (fechaNac && fechaConsulta && new Date(fechaNac) > new Date(fechaConsulta)) errores.push('• La fecha de nacimiento no puede ser posterior a la consulta.');
+            if (hbObs === null || hbObs < 1 || hbObs > 25) errores.push('• La hemoglobina debe estar entre 1.0 y 25.0 g/dL.');
+            if (alt === null || alt < 0 || alt > 5500) errores.push('• La altitud debe estar entre 0 y 5500 msnm.');
+            if (peso === null || peso < 1 || peso > 300) errores.push('• El peso debe estar entre 1 y 300 kg.');
+
+            return errores;
+        }
+
+        function limpiarCamposClinicos() {
+            ['hbInput','altitudInput','pesoInput','vcmInput','ferritinaInput','hierroInput','tibcInput'].forEach(id => {
+                document.getElementById(id).value = '';
+            });
+            document.getElementById('hierroComercialSelect').selectedIndex = 0;
+            limpiarChecks('#comorbilidadesCheckbox input');
+            limpiarChecks('#medicamentosInteraccionCheckbox input');
+            limpiarChecks('#sintomasGenerales input, #sintomasPiel input, #sintomasPica input, #sintomasCardio input, #sintomasDigestivo input, #sintomasNeuro input');
+            document.getElementById('resultadoPanel').style.display = 'none';
+            if (chartInstance) { chartInstance.destroy(); chartInstance = null; }
+        }
+
+        function cargarPacienteEnFormulario(paciente, registroIndex = null) {
+            if (!paciente) return;
+            document.getElementById('nombreInput').value = paciente.nombre || '';
+            document.getElementById('dniInput').value = paciente.dni || '';
+            document.getElementById('fechaNacInput').value = normalizarFecha(paciente.fechaNac) || '';
+            document.getElementById('hcInput').value = paciente.hc || '';
+            document.getElementById('sexoSelect').value = normalizeSex(paciente.sexo || 'M');
+            document.getElementById('fechaInput').valueAsDate = new Date();
+
+            let targetIndex = registroIndex;
+            if (targetIndex === null && paciente.registros?.length) targetIndex = paciente.registros.length - 1;
+
+            const registro = (targetIndex !== null && paciente.registros?.[targetIndex]) ? paciente.registros[targetIndex] : null;
+            const condicion = registro?.condicionEspecial || 'ninguna';
+            document.getElementById('condicionEspecialSelect').value = condicion;
+            actualizarGrupoAsignado();
+
+            limpiarCamposClinicos();
+
+            if (registro) {
+                document.getElementById('fechaInput').value = normalizarFecha(registro.fecha) || document.getElementById('fechaInput').value;
+                document.getElementById('hbInput').value = registro.hbObservada ?? '';
+                document.getElementById('altitudInput').value = registro.altitud ?? '';
+                document.getElementById('pesoInput').value = registro.peso ?? '';
+                document.getElementById('vcmInput').value = registro.vcm ?? '';
+                document.getElementById('ferritinaInput').value = registro.ferritina ?? '';
+                document.getElementById('hierroInput').value = registro.hierroSerico ?? '';
+                document.getElementById('tibcInput').value = registro.tibc ?? '';
+                document.getElementById('condicionEspecialSelect').value = registro.condicionEspecial || 'ninguna';
+
+                actualizarGrupoAsignado();
+                actualizarReferenciasLab(registro.grupo || actualizarGrupoAsignado().grupo, document.getElementById('sexoSelect').value);
+                llenarSelectorHierro(registro.grupo || actualizarGrupoAsignado().grupo);
+                if (registro.hierroComercial && Array.from(document.getElementById('hierroComercialSelect').options).some(o => o.value === registro.hierroComercial)) {
+                    document.getElementById('hierroComercialSelect').value = registro.hierroComercial;
+                }
+
+                limpiarChecks('#comorbilidadesCheckbox input');
+                limpiarChecks('#medicamentosInteraccionCheckbox input');
+                limpiarChecks('#sintomasGenerales input, #sintomasPiel input, #sintomasPica input, #sintomasCardio input, #sintomasDigestivo input, #sintomasNeuro input');
+
+                (registro.comorbilidades || []).forEach(val => {
+                    const cb = document.querySelector(`#comorbilidadesCheckbox input[value="${val}"]`);
+                    if (cb) cb.checked = true;
+                });
+                (registro.medicamentos || []).forEach(val => {
+                    const cb = document.querySelector(`#medicamentosInteraccionCheckbox input[value="${val}"]`);
+                    if (cb) cb.checked = true;
+                });
+                (registro.sintomas || []).forEach(val => {
+                    const cb = document.querySelector(`input[value="${val}"]`);
+                    if (cb) cb.checked = true;
+                });
+
+                setEstadoEdicion(paciente.id, targetIndex);
+                mostrarResultados(paciente, registro);
+            } else {
+                resetEstadoEdicion();
+                const { grupo } = actualizarGrupoAsignado();
+                actualizarReferenciasLab(grupo, document.getElementById('sexoSelect').value);
+                llenarSelectorHierro(grupo);
+            }
+        }
+
+        function generarNutricion(grupo, sexo, edadMeses) {
+            if (grupo === 'nino_0_6m' || edadMeses < 6) {
+                return '🍼 Lactancia materna exclusiva. No se recomiendan otros alimentos.';
+            }
+            let consejos = [];
+            
+            if (grupo.startsWith('nino_')) {
+                if (edadMeses >= 6 && edadMeses < 12) {
+                    consejos.push('🥄 Iniciar alimentación complementaria con papillas de carne (pollo, res, hígado) y menestras (lentejas, arvejas) bien cocidas y trituradas.');
+                    consejos.push('🍊 Acompañar con puré de frutas ricas en vitamina C (naranja, mandarina, papaya).');
+                    consejos.push('🥣 Incluir cereales fortificados con hierro.');
+                } else if (edadMeses >= 12 && edadMeses < 36) {
+                    consejos.push('🥩 Ofrecer carnes rojas magras, hígado, sangrecita al menos 3 veces por semana.');
+                    consejos.push('🥬 Incluir menestras (lentejas, garbanzos, frijoles) y verduras de hoja verde (espinaca, acelga).');
+                    consejos.push('🍊 Acompañar siempre con jugo de limón o frutas cítricas para mejorar la absorción del hierro.');
+                    consejos.push('🥄 Evitar dar té, café o infusiones junto con las comidas.');
+                } else {
+                    consejos.push('🥩 Asegurar consumo de carnes, pescado, huevo y menestras diariamente.');
+                    consejos.push('🥗 Incluir ensaladas frescas con limón y verduras de colores variados.');
+                    consejos.push('🍊 Frutas cítricas de postre o en jugos naturales sin colar.');
+                }
+            } else if (grupo === 'adol_12_17') {
+                consejos.push('🥩 Consumir carnes rojas magras, vísceras (hígado, sangrecita) al menos 2 veces por semana.');
+                consejos.push('🥬 Aumentar ingesta de legumbres (lentejas, garbanzos) y vegetales de hoja verde.');
+                consejos.push('🍊 Incluir frutas ricas en vitamina C en cada comida (naranja, kiwi, fresas).');
+                consejos.push('☕ Evitar consumo excesivo de café, té o bebidas energéticas que interfieren con la absorción de hierro.');
+                if (sexo === 'F') {
+                    consejos.push('🩸 Por menstruación, reforzar ingesta de alimentos ricos en hierro y ácido fólico (vegetales verdes, cítricos).');
+                }
+            } else if (grupo.includes('gest')) {
+                consejos.push('🤰 Consumir carnes rojas, pescado, huevo y menestras diariamente.');
+                consejos.push('🥬 Incluir abundantes vegetales de hoja verde (espinaca, acelga, brócoli) ricos en ácido fólico.');
+                consejos.push('🍊 Acompañar con frutas cítricas para maximizar absorción de hierro.');
+                consejos.push('🥛 Consumir lácteos entre comidas (no junto con el hierro).');
+                consejos.push('💊 Continuar con suplementación de hierro y ácido fólico según indicación médica.');
+            } else if (grupo === 'puerpera') {
+                consejos.push('🤱 Mantener alimentación rica en hierro para reponer reservas: carnes, menestras, verduras verdes.');
+                consejos.push('💧 Aumentar ingesta de líquidos (agua, caldos, jugos naturales).');
+                consejos.push('🍊 Consumir frutas cítricas a diario.');
+            } else { // Adultos
+                consejos.push('🥩 Incluir fuentes de hierro hem (carnes rojas, pescado, vísceras) al menos 3 veces por semana.');
+                consejos.push('🥬 Combinar con hierro no hem (legumbres, espinaca, acelga) y potenciar con vitamina C (limón, naranja).');
+                consejos.push('☕ Evitar té, café o mate inmediatamente después de las comidas principales.');
+                consejos.push('🥛 Separar el consumo de lácteos y suplementos de calcio de las comidas ricas en hierro.');
+            }
+            
+            return consejos.join(' ');
+        }
+
+        function guardarRegistroActual() {
+            const errores = validarFormulario();
+            if (errores.length) {
+                alert('Revise los siguientes campos:\n\n' + errores.join('\n'));
+                return null;
+            }
+
+            const nombre = document.getElementById('nombreInput').value.trim();
+            const dni = document.getElementById('dniInput').value.trim();
+            const fechaNac = document.getElementById('fechaNacInput').value;
+            const peso = parseNumberOrNull(document.getElementById('pesoInput').value);
+            const hbObs = parseNumberOrNull(document.getElementById('hbInput').value);
+            const alt = parseNumberOrNull(document.getElementById('altitudInput').value);
+            const sexo = document.getElementById('sexoSelect').value;
+            const fechaConsulta = document.getElementById('fechaInput').value || new Date().toISOString().slice(0,10);
+            const edadObj = calcularEdad(fechaNac, fechaConsulta);
+            const edadMeses = edadObj.meses;
+            const edad = edadObj.años;
+            const hc = document.getElementById('hcInput').value.trim();
+            const condicionEspecial = document.getElementById('condicionEspecialSelect')?.value || 'ninguna';
+            const grupo = determinarGrupoPoblacional(edadMeses, sexo, condicionEspecial);
+            const vcm = parseNumberOrNull(document.getElementById('vcmInput').value);
+            const ferritina = parseNumberOrNull(document.getElementById('ferritinaInput').value);
+            const hierro = parseNumberOrNull(document.getElementById('hierroInput').value);
+            const tibc = parseNumberOrNull(document.getElementById('tibcInput').value);
+            const ajuste = calcularAjuste(alt);
+            const hbAjustada = round1(hbObs - ajuste);
+            const clasif = clasificarAnemia(hbAjustada, grupo, sexo);
+            const hierroComercial = document.getElementById('hierroComercialSelect').value;
+            const sintomas = [];
+            document.querySelectorAll('#sintomasGenerales input:checked, #sintomasPiel input:checked, #sintomasPica input:checked, #sintomasCardio input:checked, #sintomasDigestivo input:checked, #sintomasNeuro input:checked')
+                .forEach(cb => sintomas.push(cb.value));
+            const comorbilidades = Array.from(document.querySelectorAll('#comorbilidadesCheckbox input:checked')).map(cb=>cb.value);
+            const medicamentos = Array.from(document.querySelectorAll('#medicamentosInteraccionCheckbox input:checked')).map(cb=>cb.value);
+
+            const registro = {
+                fecha: fechaConsulta,
+                grupo, hbObservada: hbObs, altitud: alt, peso,
+                hbAjustada, ajuste, diagnostico: clasif.nivel, cie10: clasif.cie10,
+                vcm, ferritina, hierroSerico: hierro, tibc,
+                sintomas, comorbilidades, hierroComercial, medicamentos, sexo, edadMeses, condicionEspecial
+            };
+
+            let paciente = pacientesDB.find(p=>p.dni === dni);
+            if (!paciente) {
+                paciente = { id: Date.now(), nombre, dni, fechaNac, edad, edadMeses, hc, sexo, registros: [] };
+                pacientesDB.push(paciente);
+            } else {
+                paciente.nombre = nombre;
+                paciente.fechaNac = fechaNac;
+                paciente.edad = edad;
+                paciente.edadMeses = edadMeses;
+                paciente.hc = hc;
+                paciente.sexo = sexo;
+            }
+
+            const sePuedeEditar = estadoEdicion.pacienteId === paciente.id
+                && Number.isInteger(estadoEdicion.registroIndex)
+                && paciente.registros[estadoEdicion.registroIndex];
+
+            if (sePuedeEditar) {
+                paciente.registros[estadoEdicion.registroIndex] = registro;
+            } else {
+                paciente.registros.push(registro);
+                setEstadoEdicion(paciente.id, paciente.registros.length - 1);
+            }
+
+            guardarDB();
+            return paciente;
+        }
+
+        function mostrarResultados(paciente, registro) {
+            const panel = document.getElementById('resultadoPanel');
+            panel.style.display = 'block';
+            const grupo = registro.grupo;
+            const hb = registro.hbAjustada;
+            const sexo = registro.sexo || paciente.sexo;
+            const clasif = clasificarAnemia(hb, grupo, sexo);
+            const peso = registro.peso;
+            const esMenor6m = (grupo === 'nino_0_6m' || (registro.edadMeses || paciente.edadMeses) < 6);
+
+            llenarSelectorHierro(grupo);
+            const hierroComercial = registro.hierroComercial || document.getElementById('hierroComercialSelect').value;
+            if (Array.from(document.getElementById('hierroComercialSelect').options).some(o => o.value === hierroComercial)) {
+                document.getElementById('hierroComercialSelect').value = hierroComercial;
+            }
+
+            let dosisInfo, volInfo;
+            if (clasif.nivel !== 'elevada') {
+                dosisInfo = (clasif.nivel!=='sin_anemia') ? calcularDosisTerapeutica(grupo, peso) : calcularDosisPreventiva(grupo, peso);
+                volInfo = calcularVolumenComercial(dosisInfo.dosisMg, hierroComercial);
+            }
+
+            document.getElementById('hbAjustadaSpan').innerText = `${hb.toFixed(1)} g/dL`;
+            document.getElementById('ajusteInfo').innerText = registro.altitud>=500 ? `📐 Ajuste: -${(registro.ajuste ?? 0).toFixed(2)} g/dL` : '📍 Sin ajuste';
+            const diagDiv = document.getElementById('diagnosticoTexto');
+            diagDiv.innerText = clasif.mensaje;
+            diagDiv.className = 'diagnostico ' + clasif.clase;
+            document.getElementById('diagnosticoCIE10').innerHTML = `<span class="cie10-code">CIE-10: ${escapeHTML(clasif.cie10)}</span> ${escapeHTML(clasif.mensaje)}`;
+            document.getElementById('sintomasInfo').innerText = registro.sintomas.length ? `Síntomas: ${registro.sintomas.join(', ')}` : '';
+
+            const alertaSevera = document.getElementById('alertaSevera');
+            alertaSevera.style.display = clasif.nivel==='severa'?'block':'none';
+            alertaSevera.innerHTML = clasif.nivel==='severa' ? '<div class="alerta-severa"><strong>⚠️ ANEMIA SEVERA</strong> - Considere referencia a nivel superior.</div>' : '';
+
+            const alertaElevada = document.getElementById('alertaElevada');
+            alertaElevada.style.display = clasif.nivel==='elevada'?'block':'none';
+            alertaElevada.innerHTML = clasif.nivel==='elevada' ? '<div class="alerta-elevada"><strong>🩸 HEMOGLOBINA ELEVADA</strong> - Descartar poliglobulia.</div>' : '';
+
+            let dosisTxt = '', receta = '';
+            if (clasif.nivel === 'elevada') {
+                dosisTxt = '🚫 No requiere suplementación con hierro.';
+                receta = `RECETA ÚNICA ESTANDARIZADA\n----------------------------------------\nFecha: ${registro.fecha}\nPaciente: ${paciente.nombre}\nDNI: ${paciente.dni}  Edad: ${paciente.edad} años  H.Clínica: ${paciente.hc}\nDiagnóstico: ${clasif.mensaje} (${clasif.cie10})\n\nNo se prescribe hierro. Evaluar causa de poliglobulia.\n\nFirma y sello: _________________________`;
+            } else {
+                dosisTxt = `<strong>Hierro elemental:</strong> ${escapeHTML(dosisInfo.dosisMg)} mg/día.<br>`;
+                if (volInfo.tipo==='tableta') dosisTxt += `<strong>${escapeHTML(volInfo.nombre)}:</strong> ${escapeHTML(volInfo.tabletas)} tableta(s).`;
+                else if (volInfo.tipo==='inyectable') dosisTxt += `<strong>${escapeHTML(volInfo.nombre)}:</strong> ${escapeHTML(volInfo.volumenMl.toFixed(2))} mL EV.`;
+                else {
+                    dosisTxt += `<strong>${escapeHTML(volInfo.nombre)}:</strong> ${escapeHTML(volInfo.volumenMl.toFixed(2))} mL`;
+                    if(volInfo.gotas) dosisTxt += ` ≈ ${escapeHTML(volInfo.gotas)} gotas.`;
+                }
+                let indicaciones = esMenor6m ? 'Administrar gotas directamente en la boca.' : 'Tomar en ayunas con jugo de naranja. Separar de lácteos/café/té 2h.';
+                if ((registro.medicamentos || []).includes('levotiroxina')) indicaciones += ' Si toma levotiroxina, tómela en ayunas y el hierro 4h después.';
+                receta = `RECETA ÚNICA ESTANDARIZADA\n----------------------------------------\nFecha: ${registro.fecha}\nPaciente: ${paciente.nombre}\nDNI: ${paciente.dni}  Edad: ${paciente.edad} años  H.Clínica: ${paciente.hc}\nDiagnóstico: ${clasif.mensaje} (${clasif.cie10})\n\nRp:\n${volInfo.nombre}\nDosis: ${volInfo.tipo==='tableta'?volInfo.tabletas+' tableta(s)':(volInfo.gotas?volInfo.gotas+' gotas':volInfo.volumenMl.toFixed(2)+' mL')} (${dosisInfo.dosisMg} mg Fe)\nVía oral, una vez al día, por 6 meses.\nIndicaciones: ${indicaciones}\n\nFirma y sello: _________________________`;
+            }
+            document.getElementById('dosisCalculadaTexto').innerHTML = dosisTxt;
+            document.getElementById('recetaTexto').innerText = receta;
+            document.getElementById('copiarRecetaBtn').onclick = async ()=> {
+                try {
+                    await navigator.clipboard?.writeText(receta);
+                    alert('Receta copiada');
+                } catch (e) {
+                    alert('No se pudo copiar automáticamente la receta.');
+                }
+            };
+
+            let recomendacion = '';
+            if (clasif.nivel === 'elevada') {
+                recomendacion = '🩸 Hemoglobina elevada. Evaluar poliglobulia. ';
+            } else {
+                if (volInfo) {
+                    if (volInfo.tipo === 'tableta') recomendacion += `💊 Administrar ${volInfo.tabletas} tableta(s) de ${volInfo.nombre} (${volInfo.conc} mg Fe c/u) una vez al día. `;
+                    else if (volInfo.tipo === 'inyectable') recomendacion += `💉 Administrar ${volInfo.volumenMl.toFixed(2)} mL de ${volInfo.nombre} EV. `;
+                    else if (volInfo.tipo === 'gotas') recomendacion += `💧 Administrar ${volInfo.gotas} gotas (${volInfo.volumenMl.toFixed(2)} mL) de ${volInfo.nombre} (${volInfo.conc} mg Fe/mL) directamente en la boca. `;
+                    else recomendacion += `🥄 Administrar ${volInfo.volumenMl.toFixed(2)} mL de ${volInfo.nombre} con dosificador. `;
+                }
+                if ((registro.comorbilidades || []).includes('gastritis')) recomendacion += 'Evitar antiácidos/IBP 2h antes/después del hierro. ';
+                if ((registro.comorbilidades || []).includes('erc')) recomendacion += 'Monitorizar función renal. ';
+                if (grupo.includes('gest') && sexo==='F') recomendacion += 'Importante continuar con ácido fólico. ';
+                if ((registro.medicamentos || []).some(m=>['antiacidos','ibp','calcio','zinc'].includes(m))) recomendacion += 'Separar de antiácidos/calcio/zinc al menos 2h. ';
+                if ((registro.medicamentos || []).includes('levotiroxina')) recomendacion += 'Tomar levotiroxina en ayunas y hierro 4h después. ';
+                if ((registro.medicamentos || []).some(m=>['tetraciclinas','quinolonas'].includes(m))) recomendacion += 'Separar de tetraciclinas/quinolonas 2-3h. ';
+                if ((registro.sintomas || []).includes('palidez') || (registro.sintomas || []).includes('astenia')) recomendacion += 'Reevaluar clínicamente en 1 mes. ';
+                if ((registro.sintomas || []).includes('taquicardia') || (registro.sintomas || []).includes('disnea')) recomendacion += 'Monitorizar signos vitales. ';
+            }
+            document.getElementById('recomendacionTexto').innerText = recomendacion || 'Siga las indicaciones generales.';
+
+            document.getElementById('nutricionTexto').innerText = generarNutricion(grupo, sexo, registro.edadMeses || paciente.edadMeses);
+
+            const diferencial = analizarDiferencial(registro.vcm, registro.ferritina, registro.hierroSerico, registro.tibc);
+            let difHtml = '';
+            diferencial.forEach(d=>{ 
+                difHtml += `<div style="margin-bottom:12px;"><div style="display:flex; justify-content:space-between;"><strong>${escapeHTML(d.nombre)} <span class="cie10-code">${escapeHTML(d.cie10)}</span></strong><span>${escapeHTML(d.pct)}%</span></div><div style="height:6px;background:#e0eef5;"><div style="width:${escapeHTML(d.pct)}%;height:6px;background:#007a92;"></div></div></div>`; 
+            });
+            document.getElementById('diferencialPriorizado').innerHTML = difHtml || '<p>Ingrese valores de laboratorio para ver diferencial.</p>';
+
+            if (chartInstance) chartInstance.destroy();
+            if (typeof Chart !== 'undefined') {
+                const ctx = document.getElementById('hbChart').getContext('2d');
+                const registros = (paciente.registros || []).slice(-10);
+                chartInstance = new Chart(ctx, { 
+                    type:'line', 
+                    data: { 
+                        labels: registros.map(r=>r.fecha), 
+                        datasets: [{ label:'Hb ajustada', data: registros.map(r=>r.hbAjustada), borderColor:'#c12b2b' }] 
+                    }, 
+                    options:{ responsive:true } 
+                });
+            }
+            panel.scrollIntoView({ behavior:'smooth' });
+        }
+
+        function renderizarTablaPacientes() {
+            const tbody = document.getElementById('pacientesTableBody');
+            tbody.innerHTML = '';
+            pacientesDB.forEach((p, index) => {
+                const edadMostrar = p.edadMeses ? (p.edadMeses < 60 ? `${p.edadMeses} meses` : `${p.edad} años`) : (p.fechaNac ? calcularEdad(p.fechaNac).texto : '-');
+                const tr = document.createElement('tr');
+
+                const cells = [p.nombre || '-', p.dni || '-', edadMostrar, p.hc || '-', (p.registros || []).length];
+                cells.forEach(value => {
+                    const td = document.createElement('td');
+                    td.textContent = value;
+                    tr.appendChild(td);
+                });
+
+                const tdAcciones = document.createElement('td');
+                const btnCargar = document.createElement('button');
+                btnCargar.className = 'btn-secondary';
+                btnCargar.dataset.index = index;
+                btnCargar.dataset.action = 'cargar';
+                btnCargar.textContent = 'Cargar';
+
+                const btnEliminar = document.createElement('button');
+                btnEliminar.className = 'btn-danger';
+                btnEliminar.dataset.index = index;
+                btnEliminar.dataset.action = 'eliminar';
+                btnEliminar.textContent = 'Eliminar';
+
+                tdAcciones.appendChild(btnCargar);
+                tdAcciones.appendChild(btnEliminar);
+                tr.appendChild(tdAcciones);
+                tbody.appendChild(tr);
+            });
+
+            document.querySelectorAll('[data-action="cargar"]').forEach(btn => btn.addEventListener('click', (e)=>{
+                const idx = Number(e.target.dataset.index);
+                cargarPacienteEnFormulario(pacientesDB[idx]);
+            }));
+
+            document.querySelectorAll('[data-action="eliminar"]').forEach(btn => btn.addEventListener('click', (e)=>{
+                if (confirm('¿Eliminar paciente?')) {
+                    const idx = Number(e.target.dataset.index);
+                    const eliminado = pacientesDB[idx];
+                    pacientesDB.splice(idx, 1);
+                    if (estadoEdicion.pacienteId === eliminado?.id) resetEstadoEdicion();
+                    guardarDB();
+                    renderizarTablaPacientes();
+                }
+            }));
+        }
+
+        function exportarAExcel() {
+            if (typeof XLSX === 'undefined') {
+                alert('La librería de Excel no está disponible en este momento.');
+                return;
+            }
+            const data = [];
+            pacientesDB.forEach(p => {
+                (p.registros || []).forEach(r => {
+                    data.push({
+                        'Nombre': p.nombre,
+                        'DNI': p.dni,
+                        'Fecha Nac.': p.fechaNac,
+                        'HC': p.hc,
+                        'Sexo': p.sexo,
+                        'Fecha Consulta': r.fecha,
+                        'Grupo': r.grupo,
+                        'Edad meses': r.edadMeses ?? p.edadMeses ?? '',
+                        'Condición especial': r.condicionEspecial ?? '',
+                        'Hb obs': r.hbObservada,
+                        'Altitud': r.altitud,
+                        'Ajuste': r.ajuste,
+                        'Peso': r.peso,
+                        'Hb ajustada': r.hbAjustada,
+                        'Diagnóstico': r.diagnostico,
+                        'CIE10': r.cie10,
+                        'VCM': r.vcm,
+                        'Ferritina': r.ferritina,
+                        'Hierro sérico': r.hierroSerico,
+                        'TIBC': r.tibc,
+                        'Síntomas': (r.sintomas || []).join(', '),
+                        'Comorbilidades': (r.comorbilidades || []).join(', '),
+                        'Medicamentos': (r.medicamentos || []).join(', '),
+                        'Hierro': r.hierroComercial
+                    });
+                });
+            });
+            const ws = XLSX.utils.json_to_sheet(data);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Pacientes');
+            XLSX.writeFile(wb, 'pacientes_anemia_v26.xlsx');
+        }
+
+        function importarDesdeExcel(file) {
+            if (typeof XLSX === 'undefined') {
+                alert('La librería de Excel no está disponible en este momento.');
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const wb = XLSX.read(data, {type: 'array'});
+                    const ws = wb.Sheets[wb.SheetNames[0]];
+                    const json = XLSX.utils.sheet_to_json(ws);
+                    const pacientesMap = new Map();
+
+                    json.forEach(row => {
+                        const dni = String(row['DNI'] ?? '').trim();
+                        if (!dni) return;
+
+                        const fechaNac = normalizarFecha(row['Fecha Nac.']);
+                        const fechaConsulta = normalizarFecha(row['Fecha Consulta']) || new Date().toISOString().slice(0,10);
+                        const sexo = normalizeSex(row['Sexo']);
+                        const edadObj = calcularEdad(fechaNac, fechaConsulta);
+                        const edadMeses = parseNumberOrNull(row['Edad meses']) ?? edadObj.meses ?? 0;
+                        const condicionEspecial = String(row['Condición especial'] ?? 'ninguna').trim() || 'ninguna';
+                        const grupo = String(row['Grupo'] ?? '').trim() || determinarGrupoPoblacional(edadMeses, sexo, condicionEspecial);
+
+                        if (!pacientesMap.has(dni)) {
+                            pacientesMap.set(dni, {
+                                id: Date.now() + Math.random(),
+                                nombre: String(row['Nombre'] ?? '').trim(),
+                                dni,
+                                fechaNac,
+                                edad: Math.floor(edadMeses / 12),
+                                edadMeses,
+                                hc: String(row['HC'] ?? '').trim(),
+                                sexo,
+                                registros: []
+                            });
+                        }
+
+                        const hbObs = parseNumberOrNull(row['Hb obs']);
+                        const altitud = parseNumberOrNull(row['Altitud']) ?? 0;
+                        const ajuste = parseNumberOrNull(row['Ajuste']) ?? calcularAjuste(altitud);
+                        const hbAjustada = parseNumberOrNull(row['Hb ajustada']) ?? (hbObs !== null ? round1(hbObs - ajuste) : null);
+                        const clasif = hbAjustada !== null ? clasificarAnemia(hbAjustada, grupo, sexo) : { nivel: String(row['Diagnóstico'] ?? ''), cie10: String(row['CIE10'] ?? '') };
+
+                        const pac = pacientesMap.get(dni);
+                        pac.registros.push({
+                            fecha: fechaConsulta,
+                            grupo,
+                            hbObservada: hbObs,
+                            altitud,
+                            peso: parseNumberOrNull(row['Peso']),
+                            hbAjustada,
+                            ajuste,
+                            diagnostico: String(row['Diagnóstico'] ?? clasif.nivel ?? '').trim(),
+                            cie10: String(row['CIE10'] ?? clasif.cie10 ?? '').trim(),
+                            vcm: parseNumberOrNull(row['VCM']),
+                            ferritina: parseNumberOrNull(row['Ferritina']),
+                            hierroSerico: parseNumberOrNull(row['Hierro sérico']),
+                            tibc: parseNumberOrNull(row['TIBC']),
+                            sintomas: splitCellToArray(row['Síntomas']),
+                            comorbilidades: splitCellToArray(row['Comorbilidades']),
+                            medicamentos: splitCellToArray(row['Medicamentos']),
+                            hierroComercial: String(row['Hierro'] ?? '').trim(),
+                            sexo,
+                            edadMeses,
+                            condicionEspecial
+                        });
+
+                        pac.edadMeses = Math.max(pac.edadMeses || 0, edadMeses);
+                        pac.edad = Math.floor((pac.edadMeses || 0) / 12);
+                    });
+
+                    pacientesDB = Array.from(pacientesMap.values());
+                    guardarDB();
+                    resetEstadoEdicion();
+                    renderizarTablaPacientes();
+                    alert('Datos importados correctamente.');
+                } catch (error) {
+                    console.error(error);
+                    alert('No se pudo importar el archivo. Verifique el formato de columnas.');
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        document.getElementById('calcularBtn').addEventListener('click', ()=>{
+            const paciente = guardarRegistroActual();
+            if (paciente) {
+                const registroActual = paciente.registros[estadoEdicion.registroIndex ?? (paciente.registros.length-1)];
+                mostrarResultados(paciente, registroActual);
+                renderizarTablaPacientes();
+            }
+        });
+        document.getElementById('searchByDniBtn').addEventListener('click', ()=>{
+            const dni = document.getElementById('searchDniInput').value.trim();
+            if (!dni) return;
+            const paciente = pacientesDB.find(p=>p.dni===dni);
+            if (paciente) cargarPacienteEnFormulario(paciente);
+            else alert('Paciente no encontrado');
+        });
+        document.getElementById('searchDniInput').addEventListener('keydown', (e)=>{
+            if (e.key === 'Enter') document.getElementById('searchByDniBtn').click();
+        });
+        document.getElementById('limpiarFormBtn').addEventListener('click', ()=>{
+            document.querySelectorAll('input:not([type=checkbox]):not([type=file])').forEach(i => i.value = '');
+            document.querySelectorAll('input[type=checkbox]').forEach(cb => cb.checked = false);
+            document.getElementById('sexoSelect').value = 'M';
+            document.getElementById('condicionEspecialSelect').value = 'ninguna';
+            document.getElementById('fechaInput').valueAsDate = new Date();
+            document.getElementById('resultadoPanel').style.display = 'none';
+            document.getElementById('edadCalculadaDisplay').innerText = '—';
+            document.getElementById('grupoAsignadoDisplay').innerText = '—';
+            document.getElementById('gestanteGroup').style.display = 'none';
+            if (chartInstance) { chartInstance.destroy(); chartInstance = null; }
+            resetEstadoEdicion();
+            llenarSelectorHierro('nino_24_59m');
+            actualizarReferenciasLab('nino_24_59m', 'M');
+        });
+        document.getElementById('nuevoRegistroBtn').addEventListener('click', ()=>{
+            resetEstadoEdicion();
+            limpiarCamposClinicos();
+            document.getElementById('fechaInput').valueAsDate = new Date();
+            const { grupo } = actualizarGrupoAsignado();
+            actualizarReferenciasLab(grupo, document.getElementById('sexoSelect').value);
+            llenarSelectorHierro(grupo);
+        });
+        document.getElementById('limpiarDBBtn').addEventListener('click', ()=>{
+            if (confirm('¿Borrar todos los pacientes?')) {
+                pacientesDB = [];
+                guardarDB();
+                resetEstadoEdicion();
+                renderizarTablaPacientes();
+            }
+        });
+        document.getElementById('exportarDBBtn').addEventListener('click', exportarAExcel);
+        document.getElementById('importarDBBtn').addEventListener('click', ()=> document.getElementById('importFileInput').click());
+        document.getElementById('importFileInput').addEventListener('change', (e)=>{
+            const file = e.target.files[0]; if (!file) return;
+            importarDesdeExcel(file);
+        });
+        document.getElementById('imprimirRecetaBtn').addEventListener('click', ()=>{
+            const receta = document.getElementById('recetaTexto').innerText;
+            if (!receta.trim()) {
+                alert('Primero genere una receta.');
+                return;
+            }
+            const win = window.open('', '_blank', 'width=600,height=800');
+            win.document.write(`<pre style="margin:1cm; white-space: pre-wrap; font-family: monospace;">${escapeHTML(receta)}</pre>`);
+            win.document.close();
+            win.print();
+        });
+
+        cargarDB();
+        renderizarTablaPacientes();
+        document.getElementById('fechaInput').valueAsDate = new Date();
+        actualizarGrupoAsignado();
+        llenarSelectorHierro('nino_24_59m');
+        actualizarReferenciasLab('nino_24_59m', 'M');
+        actualizarModoEdicionUI();
+    })();
+</script>
+</body>
+</html>
